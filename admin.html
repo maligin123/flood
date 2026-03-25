@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Rodion Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--bg2:#111;--bg3:#161616;--bg4:#1c1c1c;--gold:#c9a96e;--gold2:#e8c97e;--text:#e8e4dc;--muted:#6b6560;--border:#222;--red:#c0392b;--green:#27ae60;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Montserrat',sans-serif;font-weight:300;min-height:100vh;}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.login-box{width:400px;background:var(--bg2);border:1px solid var(--border);padding:52px 44px;position:relative;}
+.login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.login-logo{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;text-align:center;letter-spacing:.1em;margin-bottom:6px;}
+.login-logo span{color:var(--gold);}
+.login-sub{font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:44px;}
+.lf{margin-bottom:18px;}
+.lf label{display:block;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;}
+.lf input{width:100%;background:var(--bg3);border:1px solid var(--border);border-bottom-color:rgba(201,169,110,.35);padding:13px 15px;color:var(--text);font-family:'Montserrat',sans-serif;font-size:.82rem;outline:none;transition:border-color .3s;}
+.lf input:focus{border-color:rgba(201,169,110,.6);}
+.btn-login{width:100%;padding:15px;background:none;border:1px solid var(--gold);color:var(--gold);font-family:'Montserrat',sans-serif;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;margin-top:6px;transition:all .3s;position:relative;overflow:hidden;}
+.btn-login::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-101%);transition:transform .4s cubic-bezier(.4,0,.2,1);}
+.btn-login:hover::before{transform:translateX(0);}
+.btn-login:hover{color:var(--bg);}
+.btn-login span{position:relative;z-index:1;}
+.login-err{font-size:.7rem;color:var(--red);text-align:center;margin-top:14px;display:none;}
+#adminPanel{display:none;}
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:100vh;}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);position:fixed;width:250px;top:0;bottom:0;overflow-y:auto;display:flex;flex-direction:column;}
+.sb-logo{padding:28px 24px 24px;border-bottom:1px solid var(--border);}
+.sb-logo .lt{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:300;letter-spacing:.1em;}
+.sb-logo .lt span{color:var(--gold);}
+.sb-logo .ls{font-size:.52rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-top:3px;}
+.sb-section{padding:8px 14px;}
+.sb-lbl{font-size:.5rem;letter-spacing:.32em;text-transform:uppercase;color:rgba(107,101,96,.45);padding:14px 8px 6px;}
+.ni{display:flex;align-items:center;gap:11px;padding:11px 11px;border-radius:2px;cursor:pointer;font-size:.72rem;color:var(--muted);border:1px solid transparent;margin-bottom:2px;transition:all .2s;user-select:none;}
+.ni:hover{background:var(--bg3);color:var(--text);}
+.ni.active{background:var(--bg3);color:var(--gold);border-color:rgba(201,169,110,.12);}
+.ni .ico{font-size:.95rem;width:18px;text-align:center;}
+.sb-bottom{margin-top:auto;padding:18px 14px;border-top:1px solid var(--border);}
+.btn-live{display:block;text-align:center;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);text-decoration:none;margin-bottom:10px;padding:9px;border:1px solid var(--border);transition:all .3s;}
+.btn-live:hover{color:var(--gold);border-color:rgba(201,169,110,.3);}
+.btn-logout{width:100%;padding:10px;background:none;border:1px solid rgba(192,57,43,.3);color:rgba(192,57,43,.7);font-family:'Montserrat',sans-serif;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.btn-logout:hover{background:rgba(192,57,43,.1);color:var(--red);}
+.main{margin-left:250px;padding:40px;min-height:100vh;}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:36px;padding-bottom:22px;border-bottom:1px solid var(--border);}
+.pt{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:300;letter-spacing:.04em;}
+.pt span{color:var(--gold);}
+.ps{font-size:.68rem;color:var(--muted);margin-top:3px;letter-spacing:.1em;}
+.tab{display:none;}.tab.active{display:block;}
+.panel{background:var(--bg2);border:1px solid var(--border);padding:30px;margin-bottom:22px;position:relative;}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--gold),transparent);opacity:.35;}
+.ptitle{font-size:.62rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:22px;display:flex;align-items:center;gap:12px;}
+.ptitle::after{content:'';flex:1;height:1px;background:var(--border);}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+.sc{background:var(--bg2);border:1px solid var(--border);padding:22px 20px;position:relative;}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gold);opacity:.25;}
+.sc .sn{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;color:var(--gold);line-height:1;}
+.sc .sl{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:7px;}
+.setup-banner{background:linear-gradient(135deg,rgba(201,169,110,.08),rgba(201,169,110,.03));border:1px solid rgba(201,169,110,.25);padding:28px;margin-bottom:24px;}
+.setup-banner h3{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:300;margin-bottom:10px;}
+.setup-banner p{font-size:.75rem;color:var(--muted);line-height:1.9;margin-bottom:16px;}
+.step{display:flex;align-items:flex-start;gap:14px;font-size:.72rem;line-height:1.7;color:var(--muted);margin-bottom:10px;}
+.step-num{width:26px;height:26px;border:1px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:.62rem;flex-shrink:0;}
+.cld-saved{background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.3);padding:14px 18px;font-size:.72rem;color:#58d68d;display:none;align-items:center;gap:10px;margin-top:14px;}
+.upload-zone{border:2px dashed rgba(201,169,110,.2);padding:52px 28px;text-align:center;transition:all .3s;cursor:pointer;position:relative;overflow:hidden;background:var(--bg3);}
+.upload-zone.drag-over{border-color:var(--gold);background:rgba(201,169,110,.06);}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.uz-icon{font-size:2.4rem;margin-bottom:14px;display:block;opacity:.5;}
+.uz-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:300;margin-bottom:8px;}
+.uz-sub{font-size:.68rem;color:var(--muted);line-height:1.8;}
+.uz-sub span{color:var(--gold);}
+.pbar{height:2px;background:var(--border);overflow:hidden;margin-top:8px;}
+.pfill{height:100%;background:var(--gold);transition:width .3s;width:0;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.fr.full{grid-template-columns:1fr;}
+.fr.three{grid-template-columns:1fr 1fr 1fr;}
+.field{display:flex;flex-direction:column;gap:7px;}
+.field label{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+.field input,.field textarea,.field select{background:var(--bg3);border:1px solid var(--border);border-bottom-color:rgba(201,169,110,.22);padding:11px 13px;color:var(--text);font-family:'Montserrat',sans-serif;font-size:.78rem;font-weight:300;outline:none;transition:border-color .3s;width:100%;}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:rgba(201,169,110,.5);}
+.field textarea{height:90px;resize:vertical;}
+.field select option{background:var(--bg3);}
+.btn{padding:11px 26px;font-family:'Montserrat',sans-serif;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;border:none;transition:all .3s;display:inline-flex;align-items:center;gap:8px;}
+.btn-gold{background:var(--gold);color:var(--bg);border:1px solid var(--gold);}
+.btn-gold:hover{background:var(--gold2);}
+.btn-gold:disabled{opacity:.4;cursor:not-allowed;}
+.btn-outline{background:none;border:1px solid var(--gold);color:var(--gold);}
+.btn-outline:hover{background:rgba(201,169,110,.1);}
+.btn-danger{background:none;border:1px solid rgba(192,57,43,.4);color:rgba(192,57,43,.8);}
+.btn-danger:hover{background:rgba(192,57,43,.1);color:var(--red);}
+.btn-sm{padding:7px 14px;font-size:.58rem;}
+.btn-group{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;}
+.works-list{display:flex;flex-direction:column;gap:10px;}
+.wrow{display:grid;grid-template-columns:80px 1fr 140px 80px 60px;gap:12px;align-items:center;padding:14px;background:var(--bg3);border:1px solid var(--border);transition:border-color .3s;}
+.wrow:hover{border-color:rgba(201,169,110,.2);}
+.wthumb{width:80px;height:50px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.1rem;overflow:hidden;}
+.wthumb img,.wthumb video{width:100%;height:100%;object-fit:cover;}
+.wtitle{font-size:.78rem;font-weight:500;}
+.wcat{font-size:.62rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;}
+.badge{padding:3px 10px;font-size:.52rem;letter-spacing:.15em;text-transform:uppercase;}
+.badge-video{background:rgba(41,128,185,.15);color:#5dade2;border:1px solid rgba(41,128,185,.3);}
+.badge-photo{background:rgba(39,174,96,.15);color:#58d68d;border:1px solid rgba(39,174,96,.3);}
+.badge-design{background:rgba(201,169,110,.15);color:var(--gold);border:1px solid rgba(201,169,110,.3);}
+.skill-row{display:grid;grid-template-columns:44px 1fr 150px 1fr 52px;gap:10px;align-items:center;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);margin-bottom:7px;}
+.skill-row input{background:var(--bg4);border:1px solid transparent;color:var(--text);font-family:'Montserrat',sans-serif;font-size:.73rem;padding:7px;width:100%;outline:none;}
+.skill-row select{background:var(--bg4);border:1px solid transparent;color:var(--text);font-family:'Montserrat',sans-serif;font-size:.73rem;padding:7px;width:100%;outline:none;}
+input[type=range]{-webkit-appearance:none;width:100%;height:2px;background:var(--border);outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;background:var(--gold);cursor:pointer;}
+.exp-entry{background:var(--bg3);border:1px solid var(--border);padding:22px;margin-bottom:10px;}
+.exp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.dt{width:100%;border-collapse:collapse;}
+.dt th{text-align:left;padding:11px 14px;font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);}
+.dt td{padding:12px 14px;font-size:.73rem;border-bottom:1px solid rgba(34,34,34,.6);vertical-align:middle;}
+.toast{position:fixed;bottom:28px;right:28px;padding:14px 26px;font-size:.72rem;letter-spacing:.1em;z-index:9999;align-items:center;gap:10px;box-shadow:0 8px 32px rgba(0,0,0,.5);display:none;}
+.toast.show{display:flex;}
+.toast.ok{background:var(--green);color:#fff;}
+.toast.err{background:var(--red);color:#fff;}
+.frow{display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);margin-bottom:6px;}
+.fp{width:52px;height:36px;background:var(--bg4);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--muted);}
+.fp img,.fp video{width:100%;height:100%;object-fit:cover;}
+@media(max-width:800px){.layout{grid-template-columns:1fr;}.sidebar{position:relative;width:100%;height:auto;}.main{margin-left:0;padding:22px;}.fr{grid-template-columns:1fr;}.stats-grid{grid-template-columns:1fr 1fr;}.wrow{grid-template-columns:60px 1fr auto;}.wcat,.badge{display:none;}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">R<span>·</span>ODIN</div>
+    <div class="login-sub">Admin Panel · Secure Access</div>
+    <div class="lf"><label>Password</label><input type="password" id="lp" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn-login" onclick="doLogin()"><span>Enter Admin Panel</span></button>
+    <div class="login-err" id="le">Incorrect password</div>
+  </div>
+</div>
+
+<div id="adminPanel">
+<div class="layout">
+<aside class="sidebar">
+  <div class="sb-logo"><div class="lt">R<span>·</span>ODIN</div><div class="ls">Admin Panel</div></div>
+  <div class="sb-section">
+    <div class="sb-lbl">Content</div>
+    <div class="ni active" onclick="showTab('dashboard',this)"><span class="ico">◈</span>Dashboard</div>
+    <div class="ni" onclick="showTab('upload',this)"><span class="ico">⬆</span>Upload Media</div>
+    <div class="ni" onclick="showTab('works',this)"><span class="ico">▤</span>Works / Projects</div>
+    <div class="ni" onclick="showTab('about',this)"><span class="ico">◉</span>About Me</div>
+    <div class="ni" onclick="showTab('skills',this)"><span class="ico">◫</span>Skills & Programs</div>
+    <div class="ni" onclick="showTab('experience',this)"><span class="ico">◷</span>Experience</div>
+    <div class="ni" onclick="showTab('contact',this)"><span class="ico">✉</span>Contacts</div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-lbl">Settings</div>
+    <div class="ni" onclick="showTab('site',this)"><span class="ico">⚙</span>Site Settings</div>
+    <div class="ni" onclick="showTab('social',this)"><span class="ico">⬡</span>Social Links</div>
+    <div class="ni" onclick="showTab('cloudinary',this)"><span class="ico">☁</span>Cloudinary Setup</div>
+    <div class="ni" onclick="showTab('security',this)"><span class="ico">⬟</span>Security</div>
+  </div>
+  <div class="sb-bottom">
+    <a href="index.html" target="_blank" class="btn-live">↗ View Live Site</a>
+    <button class="btn-logout" onclick="doLogout()">Logout</button>
+  </div>
+</aside>
+<main class="main">
+
+<div class="tab active" id="tab-dashboard">
+  <div class="ph"><div><div class="pt">Dashboard <span>·</span> Overview</div><div class="ps">Welcome back, Rodion</div></div></div>
+  <div id="cldAlert" style="display:none;background:rgba(201,169,110,.08);border:1px solid rgba(201,169,110,.3);padding:18px 22px;margin-bottom:22px;font-size:.74rem;line-height:1.9;color:var(--muted);">
+    ⚠ <strong style="color:var(--gold)">Cloudinary not configured.</strong> Click <strong style="color:var(--text)">☁ Cloudinary Setup</strong> in the sidebar to connect — then you can upload files directly without any URL hassle.
+  </div>
+  <div class="stats-grid">
+    <div class="sc"><div class="sn" id="dW">0</div><div class="sl">Total Projects</div></div>
+    <div class="sc"><div class="sn" id="dS">0</div><div class="sl">Skills Listed</div></div>
+    <div class="sc"><div class="sn">5</div><div class="sl">Years Experience</div></div>
+    <div class="sc"><div class="sn" id="dE">0</div><div class="sl">Career Entries</div></div>
+  </div>
+  <div class="panel">
+    <div class="ptitle">Recent Projects</div>
+    <table class="dt"><thead><tr><th>Preview</th><th>Title</th><th>Category</th><th>Type</th><th></th></tr></thead><tbody id="dTb"></tbody></table>
+  </div>
+</div>
+
+<div class="tab" id="tab-upload">
+  <div class="ph"><div><div class="pt">Upload <span>·</span> Media</div><div class="ps">Drag and drop — no URLs needed</div></div></div>
+  <div id="noCldMsg" style="display:none;" class="setup-banner">
+    <h3>☁ Setup Cloudinary First</h3>
+    <p>Connect your free Cloudinary account to enable direct file uploads. Free plan: <strong>25GB storage</strong>.</p>
+    <button class="btn btn-gold" onclick="showTab('cloudinary',null)">Setup Cloudinary →</button>
+  </div>
+  <div id="upSec">
+    <div class="panel">
+      <div class="ptitle">Select or Drop Files</div>
+      <div class="upload-zone" id="uz">
+        <input type="file" id="fi" multiple accept="image/*,video/*" onchange="handleFiles(this.files)">
+        <span class="uz-icon">⬆</span>
+        <div class="uz-title">Drag & Drop Photos and Videos Here</div>
+        <div class="uz-sub">Supports: <span>JPG · PNG · WebP · GIF · MP4 · MOV · WebM</span><br>Files upload directly · <span>Full resolution preserved</span></div>
+      </div>
+      <div id="fQueue" style="display:none;margin-top:22px;">
+        <div style="font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;">Files Ready to Upload</div>
+        <div id="fList"></div>
+        <div class="fr" style="margin-top:18px;">
+          <div class="field"><label>Category</label>
+            <select id="upCat"><option value="video">Video Editing</option><option value="photo">Photography</option><option value="design">Graphic Design</option><option value="motion">Motion Design</option><option value="commercial">Commercial</option><option value="camera">Cinematography</option></select>
+          </div>
+          <div class="field"><label>Year</label><input type="text" id="upYear" placeholder="2024"></div>
+        </div>
+        <div id="upPrWrap" style="display:none;margin-bottom:14px;">
+          <div style="font-size:.62rem;color:var(--muted);margin-bottom:5px;" id="upLbl">Uploading...</div>
+          <div class="pbar"><div class="pfill" id="upBar"></div></div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-gold" id="upBtn" onclick="startUpload()">⬆ Upload All to Cloudinary</button>
+          <button class="btn btn-outline" onclick="clearQ()">✕ Clear</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Uploaded Media Library</div>
+      <div id="upGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;">
+        <div style="font-size:.7rem;color:var(--muted);padding:16px 0;grid-column:1/-1;">No uploads yet. Upload files above.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tab" id="tab-works">
+  <div class="ph">
+    <div><div class="pt">Works <span>·</span> Projects</div><div class="ps">Manage portfolio</div></div>
+    <button class="btn btn-gold" onclick="toggleAWP()">+ Add Manually</button>
+  </div>
+  <div class="panel" id="awp" style="display:none;">
+    <div class="ptitle">Add Work Manually</div>
+    <div class="fr"><div class="field"><label>Title</label><input type="text" id="mwT" placeholder="Project Title"></div><div class="field"><label>Category</label><select id="mwC"><option value="video">Video Editing</option><option value="photo">Photography</option><option value="design">Graphic Design</option><option value="motion">Motion Design</option><option value="commercial">Commercial</option><option value="camera">Cinematography</option></select></div></div>
+    <div class="fr full"><div class="field"><label>Thumbnail URL (any public image URL)</label><input type="url" id="mwTh" placeholder="https://..." oninput="lp2(this,'mwTP')"><div id="mwTP" style="width:100px;height:64px;background:var(--bg3);margin-top:8px;overflow:hidden;display:none;"><img style="width:100%;height:100%;object-fit:cover"></div></div></div>
+    <div class="fr full"><div class="field"><label>Video URL (optional)</label><input type="url" id="mwV" placeholder="https://...mp4"></div></div>
+    <div class="fr"><div class="field"><label>Year</label><input type="text" id="mwY" placeholder="2024"></div><div class="field"><label>Client</label><input type="text" id="mwCl" placeholder="Brand Name"></div></div>
+    <div class="fr full"><div class="field"><label>Description</label><textarea id="mwD" placeholder="Project description..."></textarea></div></div>
+    <div class="btn-group"><button class="btn btn-gold" onclick="saveManual()">Save Work</button><button class="btn btn-outline" onclick="toggleAWP()">Cancel</button></div>
+  </div>
+  <div class="panel"><div class="ptitle">All Works (<span id="wTotal">0</span>)</div><div class="works-list" id="wList"></div></div>
+</div>
+
+<div class="tab" id="tab-about">
+  <div class="ph"><div><div class="pt">About <span>·</span> Me</div><div class="ps">Edit personal info</div></div></div>
+  <div class="panel">
+    <div class="ptitle">Personal Info</div>
+    <div class="fr"><div class="field"><label>Full Name</label><input type="text" id="aN" value="Rodion"></div><div class="field"><label>Roles</label><input type="text" id="aR" value="Editor · Graphic Designer · Cameraman"></div></div>
+    <div class="fr"><div class="field"><label>Years Experience</label><input type="number" id="aY" value="5"></div><div class="field"><label>Projects Count</label><input type="text" id="aPr" value="120+"></div></div>
+    <div class="fr"><div class="field"><label>Clients Count</label><input type="text" id="aCl" value="60+"></div><div class="field"><label>City / Country</label><input type="text" id="aCi" placeholder="Moscow, Russia"></div></div>
+    <div class="fr full"><div class="field"><label>Quote / Italic Bio</label><input type="text" id="aB" value="I don't just edit footage — I sculpt time, rhythm, and emotion into a single coherent visual language."></div></div>
+    <div class="fr full"><div class="field"><label>Main About Text</label><textarea id="aTx">With over 5 years of professional experience spanning video editing, graphic design, and cinematography, I bring a multi-disciplinary eye to every project.</textarea></div></div>
+    <div class="fr full"><div class="field"><label>Profile Photo URL</label><div style="display:flex;gap:12px;align-items:flex-start;"><input type="url" id="aPh" placeholder="https://..." oninput="lp2(this,'aPP')" style="flex:1;"><div id="aPP" style="width:72px;height:72px;background:var(--bg3);overflow:hidden;flex-shrink:0;display:none;"><img style="width:100%;height:100%;object-fit:cover;"></div></div></div></div>
+    <div class="btn-group"><button class="btn btn-gold" onclick="saveS('about')">Save Changes</button></div>
+  </div>
+</div>
+
+<div class="tab" id="tab-skills">
+  <div class="ph"><div><div class="pt">Skills <span>·</span> Programs</div><div class="ps">Manage tools and expertise</div></div><button class="btn btn-gold" onclick="addSkill()">+ Add Skill</button></div>
+  <div class="panel">
+    <div class="ptitle">All Skills</div>
+    <div style="display:grid;grid-template-columns:44px 1fr 150px 1fr 52px;gap:10px;padding:6px 14px;margin-bottom:6px;">
+      <span style="font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)">Icon</span><span style="font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)">Name</span><span style="font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)">Level</span><span style="font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)">Proficiency %</span><span></span>
+    </div>
+    <div id="sList"></div>
+    <div class="btn-group"><button class="btn btn-gold" onclick="saveS('skills')">Save All Skills</button></div>
+  </div>
+</div>
+
+<div class="tab" id="tab-experience">
+  <div class="ph"><div><div class="pt">Experience <span>·</span> Career</div><div class="ps">Professional timeline</div></div><button class="btn btn-gold" onclick="addExp()">+ Add Entry</button></div>
+  <div class="panel"><div class="ptitle">Career Timeline</div><div id="eList"></div><div class="btn-group"><button class="btn btn-gold" onclick="saveS('experience')">Save Experience</button></div></div>
+</div>
+
+<div class="tab" id="tab-contact">
+  <div class="ph"><div><div class="pt">Contact <span>·</span> Info</div></div></div>
+  <div class="panel">
+    <div class="ptitle">Contact Details</div>
+    <div class="fr"><div class="field"><label>Email</label><input type="email" id="cE" placeholder="rodion@email.com"></div><div class="field"><label>Phone</label><input type="tel" id="cP" placeholder="+7 000 000 00 00"></div></div>
+    <div class="fr"><div class="field"><label>Location</label><input type="text" id="cL" placeholder="Moscow, Russia"></div><div class="field"><label>Availability</label><select id="cS"><option>Available for projects</option><option>Busy · Limited availability</option><option>Not available currently</option></select></div></div>
+    <div class="btn-group"><button class="btn btn-gold" onclick="saveS('contact')">Save Contact Info</button></div>
+  </div>
+</div>
+
+<div class="tab" id="tab-site">
+  <div class="ph"><div><div class="pt">Site <span>·</span> Settings</div></div></div>
+  <div class="panel">
+    <div class="ptitle">Identity & SEO</div>
+    <div class="fr"><div class="field"><label>Browser Tab Title</label><input type="text" id="sT" value="Rodion — Editor & Visual Designer"></div><div class="field"><label>Logo Text</label><input type="text" id="sL" value="R.ODIN"></div></div>
+    <div class="fr full"><div class="field"><label>SEO Description</label><textarea id="sM" style="height:68px;">Professional video editor, graphic designer and cameraman with 5 years of experience.</textarea></div></div>
+    <div class="fr"><div class="field"><label>Hero Status Text</label><input type="text" id="sA" value="Available for projects · 2024"></div><div class="field"><label>Accent Color</label><input type="color" id="sC" value="#c9a96e" style="height:44px;cursor:pointer;"></div></div>
+    <div class="ptitle" style="margin-top:24px;">Hero Stats</div>
+    <div class="fr three"><div class="field"><label>Stat 1 Number</label><input type="text" id="s1n" value="5"></div><div class="field"><label>Stat 1 Label</label><input type="text" id="s1l" value="Years Exp."></div></div>
+    <div class="fr three"><div class="field"><label>Stat 2 Number</label><input type="text" id="s2n" value="120+"></div><div class="field"><label>Stat 2 Label</label><input type="text" id="s2l" value="Projects"></div></div>
+    <div class="fr three"><div class="field"><label>Stat 3 Number</label><input type="text" id="s3n" value="60+"></div><div class="field"><label>Stat 3 Label</label><input type="text" id="s3l" value="Clients"></div></div>
+    <div class="btn-group"><button class="btn btn-gold" onclick="saveS('site')">Save Settings</button></div>
+  </div>
+</div>
+
+<div class="tab" id="tab-social">
+  <div class="ph"><div><div class="pt">Social <span>·</span> Links</div></div></div>
+  <div class="panel">
+    <div class="ptitle">Social Media</div>
+    <div class="fr"><div class="field"><label>Instagram</label><input type="url" id="soIG" placeholder="https://instagram.com/yourname"></div><div class="field"><label>Telegram</label><input type="url" id="soTG" placeholder="https://t.me/yourname"></div></div>
+    <div class="fr"><div class="field"><label>YouTube</label><input type="url" id="soYT" placeholder="https://youtube.com/@yourname"></div><div class="field"><label>Behance</label><input type="url" id="soBE" placeholder="https://behance.net/yourname"></div></div>
+    <div class="fr"><div class="field"><label>Vimeo</label><input type="url" id="soVM" placeholder="https://vimeo.com/yourname"></div><div class="field"><label>LinkedIn</label><input type="url" id="soLI" placeholder="https://linkedin.com/in/yourname"></div></div>
+    <div class="btn-group"><button class="btn btn-gold" onclick="saveS('social')">Save Social Links</button></div>
+  </div>
+</div>
+
+<div class="tab" id="tab-cloudinary">
+  <div class="ph"><div><div class="pt">Cloudinary <span>·</span> Setup</div><div class="ps">Connect media storage · Free · 25GB</div></div></div>
+  <div class="setup-banner">
+    <h3>☁ Get your free Cloudinary credentials (3 minutes)</h3>
+    <p>Cloudinary is a free media hosting service. No credit card. After setup you can drag & drop files directly — no URL copying needed.</p>
+    <div class="step"><div class="step-num">1</div><div>Go to <strong style="color:var(--text)">cloudinary.com</strong> and sign up free</div></div>
+    <div class="step"><div class="step-num">2</div><div>On your dashboard, find and copy your <strong style="color:var(--gold)">Cloud Name</strong> (shown in the top area)</div></div>
+    <div class="step"><div class="step-num">3</div><div>Go to <strong style="color:var(--text)">Settings → Upload tab</strong> → scroll to "Upload presets" section</div></div>
+    <div class="step"><div class="step-num">4</div><div>Click <strong style="color:var(--text)">"Add upload preset"</strong> → set Signing mode to <strong style="color:var(--gold)">Unsigned</strong> → Save → copy the preset name</div></div>
+    <div class="step"><div class="step-num">5</div><div>Paste both values below → Save → go to <strong style="color:var(--text)">⬆ Upload Media</strong> and drag your files!</div></div>
+  </div>
+  <div class="panel">
+    <div class="ptitle">Your Credentials</div>
+    <div class="fr">
+      <div class="field"><label>Cloud Name</label><input type="text" id="clC" placeholder="e.g. dxyz123abc"><span style="font-size:.6rem;color:var(--muted);margin-top:4px;">From your Cloudinary dashboard top-left</span></div>
+      <div class="field"><label>Upload Preset Name</label><input type="text" id="clP" placeholder="e.g. portfolio_unsigned"><span style="font-size:.6rem;color:var(--muted);margin-top:4px;">Must be set to "Unsigned" mode in Cloudinary</span></div>
+    </div>
+    <div class="cld-saved" id="cldOK">✓ Connected! Go to "Upload Media" to start uploading.</div>
+    <div class="btn-group"><button class="btn btn-gold" onclick="saveCld()">Save & Connect</button></div>
+  </div>
+</div>
+
+<div class="tab" id="tab-security">
+  <div class="ph"><div><div class="pt">Security <span>·</span> Access</div></div></div>
+  <div class="panel">
+    <div class="ptitle">Change Password</div>
+    <div class="fr"><div class="field"><label>Current Password</label><input type="password" id="secC" placeholder="Current"></div></div>
+    <div class="fr"><div class="field"><label>New Password</label><input type="password" id="secN" placeholder="New (min 4 chars)"></div><div class="field"><label>Confirm New</label><input type="password" id="secF" placeholder="Repeat"></div></div>
+    <div id="secM" style="font-size:.7rem;margin-top:8px;display:none;padding:10px 14px;"></div>
+    <div class="btn-group"><button class="btn btn-gold" onclick="changePw()">Update Password</button></div>
+  </div>
+  <div class="panel">
+    <div class="ptitle">Data Backup</div>
+    <p style="font-size:.74rem;color:var(--muted);line-height:1.9;margin-bottom:18px;">Export all portfolio content as JSON. Import to restore.</p>
+    <div class="btn-group"><button class="btn btn-outline" onclick="expAll()">⬇ Export Backup</button><button class="btn btn-outline" onclick="document.getElementById('impF').click()">⬆ Import Backup</button></div>
+    <input type="file" id="impF" accept=".json" style="display:none" onchange="impAll(event)">
+  </div>
+  <div class="panel">
+    <div class="ptitle" style="color:var(--red)">Danger Zone</div>
+    <p style="font-size:.74rem;color:var(--muted);line-height:1.9;margin-bottom:18px;">Reset all content. Cannot be undone.</p>
+    <button class="btn btn-danger" onclick="resetAll()">Reset All Content</button>
+  </div>
+</div>
+
+</main>
+</div>
+</div>
+
+<script>
+const PK='rp_pw';
+const gP=()=>localStorage.getItem(PK)||'rodion2024';
+function doLogin(){if(document.getElementById('lp').value===gP()){document.getElementById('loginScreen').style.display='none';document.getElementById('adminPanel').style.display='block';init();}else{const e=document.getElementById('le');e.style.display='block';setTimeout(()=>e.style.display='none',3000);}}
+function doLogout(){document.getElementById('adminPanel').style.display='none';document.getElementById('loginScreen').style.display='flex';document.getElementById('lp').value='';}
+function changePw(){const c=document.getElementById('secC').value,n=document.getElementById('secN').value,f=document.getElementById('secF').value,m=document.getElementById('secM');m.style.display='block';if(c!==gP()){m.style.cssText='display:block;background:rgba(192,57,43,.15);color:#e74c3c;padding:10px 14px;';m.textContent='Wrong current password';return;}if(n.length<4){m.style.cssText='display:block;background:rgba(192,57,43,.15);color:#e74c3c;padding:10px 14px;';m.textContent='Too short (min 4)';return;}if(n!==f){m.style.cssText='display:block;background:rgba(192,57,43,.15);color:#e74c3c;padding:10px 14px;';m.textContent='Passwords do not match';return;}localStorage.setItem(PK,n);m.style.cssText='display:block;background:rgba(39,174,96,.15);color:#58d68d;padding:10px 14px;';m.textContent='Password updated!';['secC','secN','secF'].forEach(id=>document.getElementById(id).value='');}
+const S={g:(k,d)=>{try{const v=localStorage.getItem('rp_'+k);return v?JSON.parse(v):d;}catch(e){return d;}},s:(k,v)=>localStorage.setItem('rp_'+k,JSON.stringify(v))};
+function showTab(n,el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+n).classList.add('active');if(el)el.classList.add('active');}
+let tt;function toast(msg,t='ok'){clearTimeout(tt);const el=document.getElementById('toast');el.className='toast show '+t;el.textContent=(t==='ok'?'✓ ':'⚠ ')+msg;tt=setTimeout(()=>el.className='toast',3200);}
+function getCld(){return S.g('cloudinary',{cloud:'',preset:''});}
+function saveCld(){const c=document.getElementById('clC').value.trim(),p=document.getElementById('clP').value.trim();if(!c||!p){toast('Enter both fields','err');return;}S.s('cloudinary',{cloud:c,preset:p});document.getElementById('cldOK').style.display='flex';checkCld();toast('Cloudinary connected!');}
+function checkCld(){const cfg=getCld(),ok=!!(cfg.cloud&&cfg.preset);document.getElementById('cldAlert').style.display=ok?'none':'block';document.getElementById('noCldMsg').style.display=ok?'none':'block';document.getElementById('upSec').style.display=ok?'block':'none';if(ok){document.getElementById('clC').value=cfg.cloud;document.getElementById('clP').value=cfg.preset;document.getElementById('cldOK').style.display='flex';}}
+let fQ=[];
+const uzEl=document.getElementById('uz');
+uzEl.addEventListener('dragover',e=>{e.preventDefault();uzEl.classList.add('drag-over');});
+uzEl.addEventListener('dragleave',()=>uzEl.classList.remove('drag-over'));
+uzEl.addEventListener('drop',e=>{e.preventDefault();uzEl.classList.remove('drag-over');handleFiles(e.dataTransfer.files);});
+function handleFiles(files){if(!files.length)return;fQ=Array.from(files).filter(f=>f.type.startsWith('image/')||f.type.startsWith('video/'));if(!fQ.length){toast('Select image or video files','err');return;}document.getElementById('fQueue').style.display='block';document.getElementById('fList').innerHTML=fQ.map((f,i)=>`<div class="frow"><div class="fp" id="fp${i}">${f.type.startsWith('video/')?'▶':'◈'}</div><div style="flex:1"><div style="font-size:.74rem;font-weight:500;margin-bottom:2px">${f.name}</div><div style="font-size:.62rem;color:var(--muted)">${(f.size/1024/1024).toFixed(1)} MB</div></div><div id="fs${i}" style="font-size:.62rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase">Ready</div></div>`).join('');fQ.forEach((f,i)=>{if(f.type.startsWith('image/')){const r=new FileReader();r.onload=e=>{const p=document.getElementById('fp'+i);if(p)p.innerHTML=`<img src="${e.target.result}">`;};r.readAsDataURL(f);}});}
+async function startUpload(){if(!fQ.length){toast('No files','err');return;}const cfg=getCld();if(!cfg.cloud||!cfg.preset){toast('Configure Cloudinary first','err');return;}const btn=document.getElementById('upBtn');btn.disabled=true;btn.textContent='Uploading...';document.getElementById('upPrWrap').style.display='block';const catEl=document.getElementById('upCat'),catV=catEl.value,catT=catEl.options[catEl.selectedIndex].text,yr=document.getElementById('upYear').value||new Date().getFullYear().toString();let done=0,urls=[];for(let i=0;i<fQ.length;i++){const f=fQ[i],st=document.getElementById('fs'+i);if(st){st.style.color='var(--gold)';st.textContent='Uploading...';}try{const url=await upToCld(f,cfg.cloud,cfg.preset);if(st){st.style.color='#58d68d';st.textContent='Done';}const nm=f.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');const title=nm.charAt(0).toUpperCase()+nm.slice(1);works.unshift({id:Date.now()+i,title,cat:catT,type:catV==='photo'?'photo':(catV==='design'||catV==='motion')?'design':'video',thumb:f.type.startsWith('image/')?url:'',video:f.type.startsWith('video/')?url:'',desc:'',year:yr,client:'',featured:'no'});urls.push(url);done++;}catch(err){if(st){st.style.color='var(--red)';st.textContent='Failed';}console.error('Upload error:',err.message);}const pct=Math.round(((i+1)/fQ.length)*100);document.getElementById('upBar').style.width=pct+'%';document.getElementById('upLbl').textContent=`Uploading ${i+1} of ${fQ.length}... ${pct}%`;}S.s('works',works);renderW();updDash();addToGrid(urls);btn.disabled=false;btn.textContent='Upload All to Cloudinary';document.getElementById('upLbl').textContent=`Uploaded ${done}/${fQ.length} files`;if(done>0){toast(`${done} file(s) uploaded and added to portfolio!`);setTimeout(clearQ,2000);}else{toast('Upload failed — check Cloudinary credentials in sidebar','err');}}
+function upToCld(file,cloud,preset){return new Promise((res,rej)=>{const fd=new FormData();fd.append('file',file);fd.append('upload_preset',preset);const rt=file.type.startsWith('video/')?'video':'image';const xhr=new XMLHttpRequest();xhr.open('POST',`https://api.cloudinary.com/v1_1/${cloud}/${rt}/upload`);xhr.onload=()=>{if(xhr.status===200){res(JSON.parse(xhr.responseText).secure_url);}else{let m='Upload failed';try{m=JSON.parse(xhr.responseText).error?.message||m;}catch(e){}rej(new Error(m+'('+xhr.status+')'));}};xhr.onerror=()=>rej(new Error('Network error'));xhr.send(fd);});}
+function addToGrid(urls){const g=document.getElementById('upGrid');const ph=g.querySelector('div[style*="color"]');if(ph)ph.remove();urls.forEach(url=>{const isV=url.match(/\.(mp4|webm|mov)/i);const el=document.createElement('div');el.style.cssText='position:relative;aspect-ratio:1;background:var(--bg3);border:1px solid var(--border);overflow:hidden;cursor:pointer;';el.innerHTML=isV?`<video src="${url}" style="width:100%;height:100%;object-fit:cover" muted></video>`:`<img src="${url}" style="width:100%;height:100%;object-fit:cover">`;el.title='Click to copy URL';el.onclick=()=>{navigator.clipboard?.writeText(url);toast('URL copied!');};g.insertBefore(el,g.firstChild);});}
+function clearQ(){fQ=[];document.getElementById('fQueue').style.display='none';document.getElementById('upPrWrap').style.display='none';document.getElementById('upBar').style.width='0';document.getElementById('fi').value='';}
+let works=[];
+function loadW(){works=S.g('works',[]);}
+function renderW(){const list=document.getElementById('wList');if(!works.length){list.innerHTML='<div style="padding:24px;text-align:center;font-size:.74rem;color:var(--muted)">No works yet. Upload media or add manually.</div>';document.getElementById('wTotal').textContent=0;return;}list.innerHTML=works.map(w=>`<div class="wrow"><div class="wthumb">${w.thumb?`<img src="${w.thumb}" onerror="this.parentElement.innerHTML='<span>◈</span>'">`:w.video?`<video src="${w.video}" muted style="width:100%;height:100%;object-fit:cover"></video>`:`<span>${w.type==='video'?'▶':w.type==='photo'?'◈':'◉'}</span>`}</div><div><div class="wtitle">${w.title}</div><div class="wcat">${w.cat}</div></div><span class="badge badge-${w.type}">${w.type}</span><div style="font-size:.65rem;color:var(--muted)">${w.year||''}</div><div><button class="btn btn-sm btn-danger" onclick="delW(${w.id})">✕</button></div></div>`).join('');document.getElementById('wTotal').textContent=works.length;}
+function delW(id){if(!confirm('Delete?'))return;works=works.filter(w=>w.id!==id);S.s('works',works);renderW();updDash();toast('Deleted');}
+function toggleAWP(){const p=document.getElementById('awp');p.style.display=p.style.display==='none'?'block':'none';}
+function saveManual(){const title=document.getElementById('mwT').value.trim();if(!title){toast('Enter title','err');return;}const ce=document.getElementById('mwC');works.unshift({id:Date.now(),title,cat:ce.options[ce.selectedIndex].text,type:ce.value==='photo'?'photo':(ce.value==='design'||ce.value==='motion')?'design':'video',thumb:document.getElementById('mwTh').value.trim(),video:document.getElementById('mwV').value.trim(),desc:document.getElementById('mwD').value.trim(),year:document.getElementById('mwY').value.trim()||'2024',client:document.getElementById('mwCl').value.trim(),featured:'no'});S.s('works',works);renderW();updDash();toggleAWP();['mwT','mwTh','mwV','mwD','mwY','mwCl'].forEach(id=>document.getElementById(id).value='');toast('Work added!');}
+function lp2(input,pid){const url=input.value.trim();const wrap=document.getElementById(pid);const img=wrap.querySelector('img');if(!url){wrap.style.display='none';return;}wrap.style.display='block';img.src=url;img.onerror=()=>wrap.style.display='none';}
+const DS=[{icon:'🎬',name:'Adobe Premiere Pro',level:'Expert',pct:97},{icon:'✨',name:'After Effects',level:'Expert',pct:95},{icon:'🖌',name:'Photoshop',level:'Expert',pct:96},{icon:'📐',name:'Illustrator',level:'Advanced',pct:85},{icon:'🎨',name:'DaVinci Resolve',level:'Expert',pct:92},{icon:'📦',name:'Cinema 4D',level:'Advanced',pct:78},{icon:'🌐',name:'Figma / Adobe XD',level:'Advanced',pct:80},{icon:'📷',name:'Lightroom Classic',level:'Expert',pct:94},{icon:'🎵',name:'Adobe Audition',level:'Intermediate',pct:70},{icon:'🖥',name:'Final Cut Pro',level:'Advanced',pct:82},{icon:'🔲',name:'InDesign',level:'Advanced',pct:76},{icon:'🎯',name:'Motion Graphics',level:'Expert',pct:93},{icon:'🎞',name:'Color Grading',level:'Expert',pct:95},{icon:'🔊',name:'Sound Design',level:'Advanced',pct:75},{icon:'📡',name:'3D Compositing',level:'Intermediate',pct:68},{icon:'🏗',name:'VFX / Green Screen',level:'Advanced',pct:82}];
+let skD=[];
+function loadSk(){skD=S.g('skills',DS);renderSk();}
+function renderSk(){document.getElementById('sList').innerHTML=skD.map((s,i)=>`<div class="skill-row"><input type="text" value="${s.icon}" data-i="${i}" data-f="icon" style="text-align:center;font-size:1.1rem"><input type="text" value="${s.name}" data-i="${i}" data-f="name"><select data-i="${i}" data-f="level">${['Expert','Advanced','Intermediate','Beginner'].map(l=>`<option ${s.level===l?'selected':''}>${l}</option>`).join('')}</select><div style="display:flex;align-items:center;gap:8px"><input type="range" min="0" max="100" value="${s.pct}" oninput="document.getElementById('pv${i}').textContent=this.value+'%';skD[${i}].pct=+this.value"><span id="pv${i}" style="font-size:.62rem;color:var(--gold);min-width:30px;text-align:right">${s.pct}%</span></div><button class="btn btn-sm btn-danger" onclick="delSk(${i})">✕</button></div>`).join('');document.getElementById('sList').querySelectorAll('input[type=text],select').forEach(el=>{el.addEventListener('input',()=>{skD[el.dataset.i][el.dataset.f]=el.value;});});document.getElementById('dS').textContent=skD.length;}
+function addSkill(){skD.push({icon:'⭐',name:'New Skill',level:'Advanced',pct:80});renderSk();}
+function delSk(i){skD.splice(i,1);renderSk();}
+const DE=[{year:'2022 — Present',role:'Senior Video Editor & Motion Designer',company:'Freelance',desc:'Working with international brands, music artists, and production companies.'},{year:'2020 — 2022',role:'Video Editor & Graphic Designer',company:'Creative Studio',desc:'Led post-production for advertising campaigns and corporate films.'},{year:'2019 — 2020',role:'Junior Editor & Cameraman',company:'Media Production',desc:'Started professional career shooting and editing TV commercials.'}];
+let expD=[];
+function loadE(){expD=S.g('experience',DE);renderE();}
+function renderE(){document.getElementById('eList').innerHTML=expD.map((e,i)=>`<div class="exp-entry"><div class="exp-head"><span style="font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)">Entry ${i+1}</span><button class="btn btn-sm btn-danger" onclick="delE(${i})">✕ Remove</button></div><div class="fr"><div class="field"><label>Period</label><input type="text" value="${e.year}" oninput="expD[${i}].year=this.value"></div><div class="field"><label>Role</label><input type="text" value="${e.role}" oninput="expD[${i}].role=this.value"></div></div><div class="fr full"><div class="field"><label>Company</label><input type="text" value="${e.company}" oninput="expD[${i}].company=this.value"></div></div><div class="field"><label>Description</label><textarea oninput="expD[${i}].desc=this.value">${e.desc}</textarea></div></div>`).join('');document.getElementById('dE').textContent=expD.length;}
+function addExp(){expD.unshift({year:'2024 — Present',role:'New Position',company:'Company',desc:'Description...'});renderE();}
+function delE(i){expD.splice(i,1);renderE();}
+function updDash(){document.getElementById('dW').textContent=works.length;document.getElementById('dS').textContent=skD.length;document.getElementById('dE').textContent=expD.length;document.getElementById('dTb').innerHTML=works.slice(0,8).map(w=>`<tr><td>${w.thumb?`<img src="${w.thumb}" style="width:52px;height:34px;object-fit:cover">`:w.video?`<div style="width:52px;height:34px;background:var(--bg3);display:flex;align-items:center;justify-content:center;color:var(--muted)">▶</div>`:`<div style="width:52px;height:34px;background:var(--bg3);display:flex;align-items:center;justify-content:center;color:var(--muted)">◈</div>`}</td><td>${w.title}</td><td style="color:var(--gold);font-size:.68rem">${w.cat}</td><td><span class="badge badge-${w.type}">${w.type}</span></td><td><button class="btn btn-sm btn-danger" onclick="delW(${w.id})">✕</button></td></tr>`).join('');}
+function saveS(sec){if(sec==='skills'){S.s('skills',skD);}if(sec==='experience'){S.s('experience',expD);}if(sec==='about'){S.s('about',{name:document.getElementById('aN').value,roles:document.getElementById('aR').value,years:document.getElementById('aY').value,projects:document.getElementById('aPr').value,clients:document.getElementById('aCl').value,city:document.getElementById('aCi').value,bio:document.getElementById('aB').value,text:document.getElementById('aTx').value,photo:document.getElementById('aPh').value});}if(sec==='contact'){S.s('contact',{email:document.getElementById('cE').value,phone:document.getElementById('cP').value,location:document.getElementById('cL').value,status:document.getElementById('cS').value});}if(sec==='site'){S.s('site',{title:document.getElementById('sT').value,logo:document.getElementById('sL').value,meta:document.getElementById('sM').value,avail:document.getElementById('sA').value,color:document.getElementById('sC').value,s1n:document.getElementById('s1n').value,s1l:document.getElementById('s1l').value,s2n:document.getElementById('s2n').value,s2l:document.getElementById('s2l').value,s3n:document.getElementById('s3n').value,s3l:document.getElementById('s3l').value});}if(sec==='social'){S.s('social',{instagram:document.getElementById('soIG').value,telegram:document.getElementById('soTG').value,youtube:document.getElementById('soYT').value,behance:document.getElementById('soBE').value,vimeo:document.getElementById('soVM').value,linkedin:document.getElementById('soLI').value});}toast('Saved!');}
+function loadF(){const ab=S.g('about',{});if(ab.name)document.getElementById('aN').value=ab.name;if(ab.roles)document.getElementById('aR').value=ab.roles;if(ab.years)document.getElementById('aY').value=ab.years;if(ab.projects)document.getElementById('aPr').value=ab.projects;if(ab.clients)document.getElementById('aCl').value=ab.clients;if(ab.city)document.getElementById('aCi').value=ab.city;if(ab.bio)document.getElementById('aB').value=ab.bio;if(ab.text)document.getElementById('aTx').value=ab.text;if(ab.photo){document.getElementById('aPh').value=ab.photo;lp2(document.getElementById('aPh'),'aPP');}const ct=S.g('contact',{});if(ct.email)document.getElementById('cE').value=ct.email;if(ct.phone)document.getElementById('cP').value=ct.phone;if(ct.location)document.getElementById('cL').value=ct.location;const so=S.g('social',{});if(so.instagram)document.getElementById('soIG').value=so.instagram;if(so.telegram)document.getElementById('soTG').value=so.telegram;if(so.youtube)document.getElementById('soYT').value=so.youtube;if(so.behance)document.getElementById('soBE').value=so.behance;if(so.vimeo)document.getElementById('soVM').value=so.vimeo;if(so.linkedin)document.getElementById('soLI').value=so.linkedin;const si=S.g('site',{});if(si.title)document.getElementById('sT').value=si.title;if(si.logo)document.getElementById('sL').value=si.logo;if(si.meta)document.getElementById('sM').value=si.meta;if(si.avail)document.getElementById('sA').value=si.avail;if(si.color)document.getElementById('sC').value=si.color;if(si.s1n)document.getElementById('s1n').value=si.s1n;if(si.s1l)document.getElementById('s1l').value=si.s1l;if(si.s2n)document.getElementById('s2n').value=si.s2n;if(si.s2l)document.getElementById('s2l').value=si.s2l;if(si.s3n)document.getElementById('s3n').value=si.s3n;if(si.s3l)document.getElementById('s3l').value=si.s3l;}
+function expAll(){const d={works,skills:skD,experience:expD,about:S.g('about',{}),contact:S.g('contact',{}),social:S.g('social',{}),site:S.g('site',{})};const b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rodion-backup-'+new Date().toISOString().split('T')[0]+'.json';a.click();}
+function impAll(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);Object.entries(d).forEach(([k,v])=>S.s(k,v));init();toast('Imported!');}catch{toast('Invalid JSON','err');}};r.readAsText(f);}
+function resetAll(){if(!confirm('Reset ALL content? Cannot be undone.'))return;['works','skills','experience','about','contact','social','site','cloudinary'].forEach(k=>localStorage.removeItem('rp_'+k));init();toast('Reset done');}
+function init(){loadW();loadSk();loadE();loadF();renderW();updDash();checkCld();}
+</script>
+</body>
+</html>
